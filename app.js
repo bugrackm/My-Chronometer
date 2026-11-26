@@ -1,0 +1,172 @@
+import { addWatch, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
+
+const list_element = document.getElementById('watchList');
+const add_button = document.getElementById('addWatch');
+
+let watches = [];
+let confirm_id = null;
+
+function iconHtml(name)
+{
+    return ('<svg class="icon"><use href="#i-' + name + '"/></svg>');
+}
+
+function buttonsHtml(watch)
+{
+    let html;
+
+    if (confirm_id === watch.id)
+    {
+        html = '<div class="deleteConfirm">';
+        html += '<span>Bu kronometre silinsin mi?</span>';
+        html += '<button class="dangerButton" type="button" data-action="delete">Sil</button>';
+        html += '<button class="secondaryButton" type="button" data-action="cancel">Vazgeç</button>';
+        html += '</div>';
+        return (html);
+    }
+    html = '<div class="watchButtons">';
+    if (watch.running)
+        html += '<button class="primaryButton" type="button" data-action="toggle">' + iconHtml('pause') + 'Durdur</button>';
+    else if (watch.accumulated_ms > 0)
+        html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Devam</button>';
+    else
+        html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Başlat</button>';
+    html += '<button class="secondaryButton" type="button" data-action="reset" aria-label="Sıfırla">' + iconHtml('restart') + '</button>';
+    html += '</div>';
+    return (html);
+}
+
+function cardClass(watch)
+{
+    let name;
+
+    name = 'watchCard';
+    if (watch.running)
+        name += ' isRunning';
+    if (watch.accumulated_ms > 0)
+        name += ' hasTime';
+    return (name);
+}
+
+function renderList()
+{
+    let html;
+    let watch;
+    let now;
+    let i;
+
+    now = Date.now();
+    html = '';
+    for (i = 0; i < watches.length; i++)
+    {
+        watch = watches[i];
+        html += '<article class="' + cardClass(watch) + '" data-id="' + watch.id + '">';
+        html += '<div class="watchTop">';
+        html += '<span class="watchNumber">#' + (i + 1) + '</span>';
+        html += '<button class="iconButton" type="button" data-action="ask-delete" aria-label="Sil">' + iconHtml('trash') + '</button>';
+        html += '</div>';
+        html += '<div class="watchTime">' + formatElapsed(elapsedMs(watch, now)) + '</div>';
+        html += buttonsHtml(watch);
+        html += '</article>';
+    }
+    if (watches.length === 0)
+        html = '<p class="emptyNote">Kronometre yok. Aşağıdan ekleyebilirsin.</p>';
+    list_element.innerHTML = html;
+}
+
+function updateTimes()
+{
+    let cards;
+    let card;
+    let watch;
+    let time_element;
+    let text;
+    let now;
+    let i;
+
+    now = Date.now();
+    cards = list_element.querySelectorAll('.watchCard.isRunning');
+    for (i = 0; i < cards.length; i++)
+    {
+        card = cards[i];
+        watch = findWatch(watches, Number(card.dataset.id));
+        if (watch === null)
+            continue;
+        time_element = card.querySelector('.watchTime');
+        text = formatElapsed(elapsedMs(watch, now));
+        if (time_element.textContent !== text)
+            time_element.textContent = text;
+    }
+}
+
+function frame()
+{
+    updateTimes();
+    requestAnimationFrame(frame);
+}
+
+function changed()
+{
+    renderList();
+}
+
+function handleAction(action, watch)
+{
+    let now;
+
+    now = Date.now();
+    if (action === 'toggle')
+    {
+        if (watch.running)
+            pauseWatch(watch, now);
+        else
+            startWatch(watch, now);
+    }
+    else if (action === 'reset')
+        resetWatch(watch);
+    else if (action === 'ask-delete')
+        confirm_id = watch.id;
+    else if (action === 'cancel')
+        confirm_id = null;
+    else if (action === 'delete')
+    {
+        removeWatch(watches, watch.id);
+        confirm_id = null;
+    }
+    changed();
+}
+
+function onListClick(event)
+{
+    let button;
+    let card;
+    let watch;
+
+    button = event.target.closest('button[data-action]');
+    if (button === null)
+        return;
+    card = button.closest('.watchCard');
+    watch = findWatch(watches, Number(card.dataset.id));
+    if (watch === null)
+        return;
+    handleAction(button.dataset.action, watch);
+}
+
+function onAddClick()
+{
+    addWatch(watches);
+    confirm_id = null;
+    changed();
+}
+
+function boot()
+{
+    if (watches.length === 0)
+        addWatch(watches);
+    list_element.addEventListener('click', onListClick);
+    add_button.addEventListener('click', onAddClick);
+    renderList();
+    requestAnimationFrame(frame);
+}
+
+boot();

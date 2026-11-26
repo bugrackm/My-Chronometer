@@ -80,3 +80,58 @@ export function formatElapsed(ms)
         return (hours + ":" + padTwo(minutes) + ":" + padTwo(seconds));
     return (minutes + ":" + padTwo(seconds) + "." + tenths);
 }
+
+// The watch list. A new watch gets an id above every id in the list, so ids stay unique.
+export function addWatch(watches)
+{
+    let next_id;
+    let i;
+
+    next_id = 1;
+    for (i = 0; i < watches.length; i++)
+    {
+        if (watches[i].id >= next_id)
+            next_id = watches[i].id + 1;
+    }
+    watches.push(createWatch(next_id));
+    return (watches[watches.length - 1]);
+}
+
+export function findWatch(watches, id)
+{
+    let i;
+
+    for (i = 0; i < watches.length; i++)
+    {
+        if (watches[i].id === id)
+            return (watches[i]);
+    }
+    return (null);
+}
+
+export function removeWatch(watches, id)
+{
+    let i;
+
+    for (i = 0; i < watches.length; i++)
+    {
+        if (watches[i].id === id)
+        {
+            watches.splice(i, 1);
+            return (true);
+        }
+    }
+    return (false);
+}
+
+export function anyRunning(watches)
+{
+    let i;
+
+    for (i = 0; i < watches.length; i++)
+    {
+        if (watches[i].running)
+            return (true);
+    }
+    return (false);
+}

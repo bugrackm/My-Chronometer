@@ -1,0 +1,285 @@
+/* Cel style from Hoop Flick: flat fills, one dark ink outline, hard offset shadows, no blur. */
+:root {
+    --font: "Nunito", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --page: #f6f1df;
+    --outline: #22192b;
+    --text: #22192b;
+    --text-muted: #6f6578;
+    --card: #fffaf0;
+    --title: #fffaf0;
+    --card-2: #f7ead3;
+    --card-3: #e6d1af;
+    --accent: #ff8a1f;
+    --accent-hi: #ffb35c;
+    --accent-lo: #d6600c;
+    --accent-dark: #c4540a;
+    --good: #3cbf6a;
+    --good-hi: #6fd892;
+    --good-lo: #23894b;
+    --danger: #f0503c;
+    --danger-lo: #b2301f;
+    --stroke: 3px;
+    --lift: 4px;
+    --column-w: min(100vw, 480px);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #101923;
+        --outline: #0e0b16;
+        --text: #fff4e2;
+        --text-muted: #b7aec8;
+        --card: #2e2b45;
+        --title: #fff4e2;
+        --card-2: #262339;
+        --card-3: #1a1829;
+        --accent-dark: #ffad5c;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font);
+    font-weight: 700;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-text-size-adjust: 100%;
+}
+
+button {
+    border: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+h1 {
+    margin: 0;
+}
+
+.iconSprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#app {
+    width: var(--column-w);
+    margin: 0 auto;
+    padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        calc(110px + env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+}
+
+.appHeader {
+    padding: 6px 2px 18px;
+}
+
+.stickerText {
+    color: var(--title);
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 7px var(--outline);
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 var(--outline);
+}
+
+#watchList {
+    display: grid;
+    gap: 16px;
+}
+
+/* ---------- Watch card ---------- */
+
+.watchCard {
+    padding: 12px 14px 14px;
+    border: var(--stroke) solid var(--outline);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 var(--lift) 0 var(--outline);
+}
+
+.watchCard.isRunning {
+    box-shadow: inset 6px 0 0 var(--good), 0 var(--lift) 0 var(--outline);
+}
+
+.watchTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.watchNumber {
+    color: var(--accent-dark);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+}
+
+.watchTime {
+    margin: 2px 0 12px;
+    font-size: clamp(44px, 15vw, 64px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    text-align: center;
+    letter-spacing: -0.01em;
+}
+
+.watchCard:not(.isRunning) .watchTime {
+    color: var(--text-muted);
+}
+
+.watchCard.isRunning .watchTime,
+.watchCard.hasTime .watchTime {
+    color: var(--text);
+}
+
+.watchButtons,
+.deleteConfirm {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+}
+
+.deleteConfirm {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+}
+
+.deleteConfirm > span {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* ---------- Buttons ---------- */
+
+.primaryButton,
+.secondaryButton,
+.goButton,
+.dangerButton {
+    display: flex;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 14px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: var(--stroke) solid var(--outline);
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.1;
+    transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+
+.primaryButton {
+    color: #fff;
+    background: var(--accent);
+    box-shadow: inset 0 -5px 0 var(--accent-lo), inset 0 3px 0 var(--accent-hi), 0 var(--lift) 0 var(--outline);
+    text-shadow: 0 2px 0 rgba(120, 40, 0, 0.45);
+}
+
+.goButton {
+    color: #fff;
+    background: var(--good);
+    box-shadow: inset 0 -5px 0 var(--good-lo), inset 0 3px 0 var(--good-hi), 0 var(--lift) 0 var(--outline);
+    text-shadow: 0 2px 0 rgba(10, 60, 30, 0.45);
+}
+
+.dangerButton {
+    color: #fff;
+    background: var(--danger);
+    box-shadow: inset 0 -5px 0 var(--danger-lo), 0 var(--lift) 0 var(--outline);
+    text-shadow: 0 2px 0 rgba(90, 20, 10, 0.45);
+}
+
+.secondaryButton {
+    color: var(--text);
+    background: var(--card);
+    box-shadow: inset 0 -4px 0 var(--card-3), 0 var(--lift) 0 var(--outline);
+}
+
+.primaryButton:active,
+.goButton:active,
+.dangerButton:active,
+.secondaryButton:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--outline);
+}
+
+.iconButton {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--text-muted);
+    background: transparent;
+}
+
+.iconButton:active {
+    color: var(--danger);
+}
+
+.iconButton .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.emptyNote {
+    padding: 40px 10px;
+    color: var(--text-muted);
+    font-size: 17px;
+    text-align: center;
+}
+
+/* ---------- Add bar ---------- */
+
+.addBar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 14px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: linear-gradient(to bottom, transparent, var(--page) 32%);
+}
+
+.addBar .primaryButton {
+    width: var(--column-w);
+    max-width: 100%;
+    margin: 0 auto;
+}
