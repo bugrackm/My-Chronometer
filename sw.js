@@ -15,12 +15,19 @@ const PRECACHE = [
     'icons/icon-512.png'
 ];
 
+// cache: 'reload' skips the HTTP cache (GitHub Pages: max-age=600), so a new
+// version is never filled with the previous release's files.
 async function installCache()
 {
     let cache;
+    let requests;
+    let i;
 
     cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PRECACHE);
+    requests = [];
+    for (i = 0; i < PRECACHE.length; i++)
+        requests.push(new Request(PRECACHE[i], { cache: 'reload' }));
+    await cache.addAll(requests);
     await self.skipWaiting();
 }
 
