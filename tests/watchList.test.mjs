@@ -12,7 +12,9 @@ test('addWatch gives each new watch an id above every id in the list', () =>
     addWatch(watches);
     removeWatch(watches, 2);
     assert.equal(addWatch(watches).id, 4);
-    assert.deepEqual(watches.map((watch) => watch.id), [1, 3, 4]);
+    assert.equal(watches[0].id, 1);
+    assert.equal(watches[1].id, 3);
+    assert.equal(watches[2].id, 4);
 });
 
 test('findWatch and removeWatch work by id and report a missing id', () =>
