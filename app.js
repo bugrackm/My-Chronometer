@@ -1,11 +1,13 @@
-import { addWatch, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
+import { addWatch, anyRunning, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
 import { loadWatches, saveWatches } from './storage.js';
+import { createScreenLock } from './wakeLock.js';
 
 const list_element = document.getElementById('watchList');
 const add_button = document.getElementById('addWatch');
 
 let watches = [];
 let confirm_id = null;
+const screen_lock = createScreenLock(navigator);
 
 function iconHtml(name)
 {
@@ -106,10 +108,16 @@ function frame()
     requestAnimationFrame(frame);
 }
 
+function syncScreenLock()
+{
+    screen_lock.sync(anyRunning(watches) && document.visibilityState === 'visible');
+}
+
 function changed()
 {
     saveWatches(localStorage, watches);
     renderList();
+    syncScreenLock();
 }
 
 // iOS pauses the page in the background; on return the times are recomputed from timestamps.
@@ -117,6 +125,7 @@ function onVisibilityChange()
 {
     if (document.visibilityState === 'visible')
         renderList();
+    syncScreenLock();
 }
 
 function handleAction(action, watch)
@@ -177,6 +186,7 @@ function boot()
     list_element.addEventListener('click', onListClick);
     add_button.addEventListener('click', onAddClick);
     renderList();
+    syncScreenLock();
     requestAnimationFrame(frame);
 }
 
