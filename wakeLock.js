@@ -12,9 +12,27 @@ export function createScreenLock(nav)
     requesting = false;
     wanted = false;
 
-    function onRelease()
+    // The release event of an old lock can arrive after a newer lock was taken.
+    function watchRelease(sentinel)
     {
-        lock = null;
+        sentinel.addEventListener('release', function ()
+        {
+            if (lock === sentinel)
+                lock = null;
+        });
+    }
+
+    async function releaseQuietly(sentinel)
+    {
+        try
+        {
+            await sentinel.release();
+        }
+        catch (error)
+        {
+            // Already released by the system; nothing left to do.
+            return;
+        }
     }
 
     async function acquire()
@@ -35,11 +53,11 @@ export function createScreenLock(nav)
             return;
         if (!wanted)
         {
-            sentinel.release();
+            await releaseQuietly(sentinel);
             return;
         }
         lock = sentinel;
-        lock.addEventListener('release', onRelease);
+        watchRelease(sentinel);
     }
 
     async function sync(should_hold)
@@ -55,7 +73,7 @@ export function createScreenLock(nav)
         {
             old_lock = lock;
             lock = null;
-            await old_lock.release();
+            await releaseQuietly(old_lock);
         }
     }
 

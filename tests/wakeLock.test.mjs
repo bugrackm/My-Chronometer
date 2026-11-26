@@ -95,3 +95,73 @@ test('a lock granted after every watch stopped is released at once', async () =>
     assert.equal(screen_lock.isHeld(), false);
     assert.equal(nav.active.released, true);
 });
+
+// Like a real browser: the 'release' event arrives in a later task, and release() may reject.
+function lateNavigator(release_fails)
+{
+    let nav;
+
+    nav = {
+        sentinels: [],
+        wakeLock: {
+            request: async () =>
+            {
+                let listeners;
+                let sentinel;
+
+                listeners = [];
+                sentinel = {
+                    released: false,
+                    addEventListener: (name, fn) => { listeners.push(fn); },
+                    release: async () =>
+                    {
+                        sentinel.released = true;
+                        setTimeout(() =>
+                        {
+                            for (const fn of listeners)
+                                fn();
+                        }, 0);
+                        if (release_fails)
+                            throw new Error('InvalidStateError');
+                    }
+                };
+                nav.sentinels.push(sentinel);
+                return (sentinel);
+            }
+        }
+    };
+    return (nav);
+}
+
+function nextTask()
+{
+    return (new Promise((resolve) => { setTimeout(resolve, 5); }));
+}
+
+test('a late release event of an old lock does not drop the newer lock', async () =>
+{
+    let nav;
+    let screen_lock;
+
+    nav = lateNavigator(false);
+    screen_lock = createScreenLock(nav);
+    await screen_lock.sync(true);
+    await screen_lock.sync(false);
+    await screen_lock.sync(true);
+    await nextTask();
+    assert.equal(screen_lock.isHeld(), true);
+    await screen_lock.sync(false);
+    assert.equal(nav.sentinels.length, 2);
+    assert.equal(nav.sentinels[1].released, true);
+});
+
+test('a release that rejects does not throw out of sync', async () =>
+{
+    let screen_lock;
+
+    screen_lock = createScreenLock(lateNavigator(true));
+    await screen_lock.sync(true);
+    await screen_lock.sync(false);
+    await nextTask();
+    assert.equal(screen_lock.isHeld(), false);
+});
