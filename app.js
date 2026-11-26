@@ -7,6 +7,7 @@ const add_button = document.getElementById('addWatch');
 
 let watches = [];
 let confirm_id = null;
+let frame_id = 0;
 const screen_lock = createScreenLock(navigator);
 const storage = browserStorage(window);
 
@@ -103,10 +104,20 @@ function updateTimes()
     }
 }
 
+// The frame loop runs only while a watch runs, so an idle phone does no work.
 function frame()
 {
     updateTimes();
-    requestAnimationFrame(frame);
+    if (anyRunning(watches))
+        frame_id = requestAnimationFrame(frame);
+    else
+        frame_id = 0;
+}
+
+function ensureTicking()
+{
+    if (frame_id === 0 && anyRunning(watches))
+        frame_id = requestAnimationFrame(frame);
 }
 
 function syncScreenLock()
@@ -119,13 +130,17 @@ function changed()
     saveWatches(storage, watches);
     renderList();
     syncScreenLock();
+    ensureTicking();
 }
 
 // iOS pauses the page in the background; on return the times are recomputed from timestamps.
 function onVisibilityChange()
 {
     if (document.visibilityState === 'visible')
+    {
         renderList();
+        ensureTicking();
+    }
     syncScreenLock();
 }
 
@@ -213,7 +228,7 @@ function boot()
     add_button.addEventListener('click', onAddClick);
     renderList();
     syncScreenLock();
-    requestAnimationFrame(frame);
+    ensureTicking();
     registerOffline();
 }
 

@@ -1,4 +1,4 @@
-const CACHE_VERSION = '9f3fac793a53';
+const CACHE_VERSION = '3005686ed94d';
 const CACHE_PREFIX = 'my-chronometer-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const PRECACHE = [
