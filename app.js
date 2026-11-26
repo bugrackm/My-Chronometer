@@ -16,7 +16,7 @@ function iconHtml(name)
     return ('<svg class="icon"><use href="#i-' + name + '"/></svg>');
 }
 
-function buttonsHtml(watch)
+function buttonsHtml(watch, number)
 {
     let html;
 
@@ -36,7 +36,7 @@ function buttonsHtml(watch)
         html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Devam</button>';
     else
         html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Başlat</button>';
-    html += '<button class="secondaryButton" type="button" data-action="reset" aria-label="Sıfırla">' + iconHtml('restart') + '</button>';
+    html += '<button class="secondaryButton" type="button" data-action="reset" aria-label="Kronometre ' + number + ' sıfırla">' + iconHtml('restart') + '</button>';
     html += '</div>';
     return (html);
 }
@@ -68,10 +68,10 @@ function renderList()
         html += '<article class="' + cardClass(watch) + '" data-id="' + watch.id + '">';
         html += '<div class="watchTop">';
         html += '<span class="watchNumber">#' + (i + 1) + '</span>';
-        html += '<button class="iconButton" type="button" data-action="ask-delete" aria-label="Sil">' + iconHtml('trash') + '</button>';
+        html += '<button class="iconButton" type="button" data-action="ask-delete" aria-label="Kronometre ' + (i + 1) + ' sil">' + iconHtml('trash') + '</button>';
         html += '</div>';
         html += '<div class="watchTime">' + formatElapsed(elapsedMs(watch, now)) + '</div>';
-        html += buttonsHtml(watch);
+        html += buttonsHtml(watch, i + 1);
         html += '</article>';
     }
     if (watches.length === 0)
@@ -188,9 +188,15 @@ function onListClick(event)
 
 function onAddClick()
 {
-    addWatch(watches);
+    let watch;
+    let card;
+
+    watch = addWatch(watches);
     confirm_id = null;
     changed();
+    card = list_element.querySelector('[data-id="' + watch.id + '"]');
+    if (card !== null)
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function registerOffline()
