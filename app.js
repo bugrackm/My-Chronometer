@@ -1,4 +1,5 @@
 import { addWatch, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
+import { loadWatches, saveWatches } from './storage.js';
 
 const list_element = document.getElementById('watchList');
 const add_button = document.getElementById('addWatch');
@@ -107,7 +108,15 @@ function frame()
 
 function changed()
 {
+    saveWatches(localStorage, watches);
     renderList();
+}
+
+// iOS pauses the page in the background; on return the times are recomputed from timestamps.
+function onVisibilityChange()
+{
+    if (document.visibilityState === 'visible')
+        renderList();
 }
 
 function handleAction(action, watch)
@@ -161,8 +170,10 @@ function onAddClick()
 
 function boot()
 {
+    watches = loadWatches(localStorage);
     if (watches.length === 0)
         addWatch(watches);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     list_element.addEventListener('click', onListClick);
     add_button.addEventListener('click', onAddClick);
     renderList();
