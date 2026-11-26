@@ -1,5 +1,5 @@
 import { addWatch, anyRunning, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
-import { loadWatches, saveWatches } from './storage.js';
+import { browserStorage, loadWatches, saveWatches } from './storage.js';
 import { createScreenLock } from './wakeLock.js';
 
 const list_element = document.getElementById('watchList');
@@ -8,6 +8,7 @@ const add_button = document.getElementById('addWatch');
 let watches = [];
 let confirm_id = null;
 const screen_lock = createScreenLock(navigator);
+const storage = browserStorage(window);
 
 function iconHtml(name)
 {
@@ -115,7 +116,7 @@ function syncScreenLock()
 
 function changed()
 {
-    saveWatches(localStorage, watches);
+    saveWatches(storage, watches);
     renderList();
     syncScreenLock();
 }
@@ -204,7 +205,7 @@ async function registerOffline()
 
 function boot()
 {
-    watches = loadWatches(localStorage);
+    watches = loadWatches(storage);
     if (watches.length === 0)
         addWatch(watches);
     document.addEventListener('visibilitychange', onVisibilityChange);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addWatch, elapsedMs, pauseWatch, startWatch } from '../stopwatch.js';
-import { STORAGE_KEY, loadWatches, parseWatches, saveWatches } from '../storage.js';
+import { STORAGE_KEY, browserStorage, loadWatches, parseWatches, saveWatches } from '../storage.js';
 
 function fakeStorage()
 {
@@ -71,6 +71,8 @@ test('malformed watches and duplicate ids are dropped, good ones kept', () =>
         { id: 0, running: false, started_at: 0, accumulated_ms: 0 },
         { id: 4.5, running: false, started_at: 0, accumulated_ms: 0 },
         null,
+        { id: 6, running: true, started_at: 0, accumulated_ms: 0 },
+        { id: 2 ** 53, running: false, started_at: 0, accumulated_ms: 0 },
         { id: 5, running: true, started_at: 1700000000000, accumulated_ms: 0, extra: 'x' }
     ]);
     watches = parseWatches(text);
@@ -90,4 +92,16 @@ test('a storage that throws does not crash loading or saving', () =>
     };
     assert.deepEqual(loadWatches(broken), []);
     assert.equal(saveWatches(broken, []), false);
+});
+
+test('blocked storage (reading localStorage throws) gives no storage instead of a crash', () =>
+{
+    let blocked_window;
+
+    blocked_window = {};
+    Object.defineProperty(blocked_window, 'localStorage', { get: () => { throw new Error('SecurityError'); } });
+    assert.equal(browserStorage(blocked_window), null);
+    assert.deepEqual(loadWatches(null), []);
+    assert.equal(saveWatches(null, []), false);
+    assert.equal(browserStorage({ localStorage: fakeStorage() }) !== null, true);
 });

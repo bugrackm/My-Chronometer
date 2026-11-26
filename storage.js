@@ -6,7 +6,7 @@ export const STORAGE_KEY = 'my-chronometer.watches.v1';
 
 function isWholeNumber(value)
 {
-    return (typeof value === 'number' && Number.isInteger(value));
+    return (Number.isSafeInteger(value));
 }
 
 function isTime(value)
@@ -46,6 +46,8 @@ export function parseWatches(text)
             continue;
         if (typeof item.running !== 'boolean' || !isTime(item.started_at) || !isTime(item.accumulated_ms))
             continue;
+        if (item.running && item.started_at === 0)
+            continue;
         seen_ids.add(item.id);
         watches.push({
             id: item.id,
@@ -57,10 +59,25 @@ export function parseWatches(text)
     return (watches);
 }
 
+// Even reading window.localStorage throws when the browser blocks storage.
+export function browserStorage(global_object)
+{
+    try
+    {
+        return (global_object.localStorage);
+    }
+    catch (error)
+    {
+        return (null);
+    }
+}
+
 export function loadWatches(storage)
 {
     let text;
 
+    if (storage === null)
+        return ([]);
     try
     {
         text = storage.getItem(STORAGE_KEY);
@@ -75,6 +92,8 @@ export function loadWatches(storage)
 // Returns false when the browser refuses to store (private mode, full disk).
 export function saveWatches(storage, watches)
 {
+    if (storage === null)
+        return (false);
     try
     {
         storage.setItem(STORAGE_KEY, JSON.stringify(watches));
