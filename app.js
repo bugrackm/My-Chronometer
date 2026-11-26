@@ -177,6 +177,31 @@ function onAddClick()
     changed();
 }
 
+async function registerOffline()
+{
+    try
+    {
+        if ('serviceWorker' in navigator)
+            await navigator.serviceWorker.register('./sw.js');
+    }
+    catch (error)
+    {
+        // Without a service worker the app still works online.
+        return;
+    }
+
+    try
+    {
+        if (navigator.storage && typeof navigator.storage.persist === 'function')
+            await navigator.storage.persist();
+    }
+    catch (error)
+    {
+        // Persistent storage is only a request; iOS may refuse it.
+        return;
+    }
+}
+
 function boot()
 {
     watches = loadWatches(localStorage);
@@ -188,6 +213,7 @@ function boot()
     renderList();
     syncScreenLock();
     requestAnimationFrame(frame);
+    registerOffline();
 }
 
 boot();
