@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addWatch, anyRunning, findWatch, removeWatch, startWatch } from '../stopwatch.js';
+import { addWatch, anyRunning, elapsedMs, findWatch, pauseWatch, removeWatch, resetWatch, startWatch, toggleLock } from '../stopwatch.js';
 
 test('addWatch gives each new watch an id above every id in the list', () =>
 {
@@ -42,4 +42,27 @@ test('anyRunning is true only while some watch runs', () =>
     assert.equal(anyRunning(watches), false);
     startWatch(watches[1], 0);
     assert.equal(anyRunning(watches), true);
+});
+
+test('a locked watch cannot be reset or removed, but still starts and pauses', () =>
+{
+    let watches;
+    let watch;
+
+    watches = [];
+    watch = addWatch(watches);
+    assert.equal(watch.locked, false);
+    startWatch(watch, 0);
+    toggleLock(watch);
+    assert.equal(watch.locked, true);
+    resetWatch(watch);
+    assert.equal(elapsedMs(watch, 5000), 5000);
+    assert.equal(removeWatch(watches, watch.id), false);
+    assert.equal(watches.length, 1);
+    pauseWatch(watch, 6000);
+    assert.equal(elapsedMs(watch, 9000), 6000);
+    toggleLock(watch);
+    resetWatch(watch);
+    assert.equal(elapsedMs(watch, 9000), 0);
+    assert.equal(removeWatch(watches, watch.id), true);
 });

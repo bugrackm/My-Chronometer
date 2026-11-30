@@ -1,4 +1,4 @@
-# My Chronometer
+# Chronometer+
 
 A simple web app for running as many stopwatches at the same time as you need,
 for example one for the whole workout and one for the rest between sets.
@@ -8,6 +8,7 @@ Live: https://bugrackm.github.io/My-Chronometer/
 ## Features
 
 - Any number of independent stopwatches: start, pause, resume, reset, delete.
+- Lock a stopwatch so it cannot be reset or deleted by accident; it still starts and pauses.
 - Times come from start timestamps, so they stay right while the phone is locked
   or the app is closed; running stopwatches keep running after a restart.
 - The screen stays on while a stopwatch runs (Screen Wake Lock, iOS 18.4+).
@@ -16,8 +17,8 @@ Live: https://bugrackm.github.io/My-Chronometer/
 
 ## Install on iPhone
 
-Open Kronometre in Safari, tap Share, then choose Add to Home Screen.
-Launch Kronometre from its Home Screen icon once while online so it can
+Open Chronometer+ in Safari, tap Share, then choose Add to Home Screen.
+Launch Chronometer+ from its Home Screen icon once while online so it can
 download the files it needs. After that, it works offline.
 
 ## Files

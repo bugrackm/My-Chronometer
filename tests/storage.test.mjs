@@ -77,8 +77,8 @@ test('malformed watches and duplicate ids are dropped, good ones kept', () =>
     ]);
     watches = parseWatches(text);
     assert.deepEqual(watches, [
-        { id: 1, running: false, started_at: 0, accumulated_ms: 500 },
-        { id: 5, running: true, started_at: 1700000000000, accumulated_ms: 0 }
+        { id: 1, running: false, started_at: 0, accumulated_ms: 500, locked: false },
+        { id: 5, running: true, started_at: 1700000000000, accumulated_ms: 0, locked: false }
     ]);
 });
 
@@ -104,4 +104,21 @@ test('blocked storage (reading localStorage throws) gives no storage instead of 
     assert.deepEqual(loadWatches(null), []);
     assert.equal(saveWatches(null, []), false);
     assert.equal(browserStorage({ localStorage: fakeStorage() }) !== null, true);
+});
+
+test('the lock is saved, and watches saved before locks existed load unlocked', () =>
+{
+    let storage;
+    let watches;
+    let old_text;
+
+    storage = fakeStorage();
+    watches = [];
+    addWatch(watches);
+    watches[0].locked = true;
+    saveWatches(storage, watches);
+    assert.equal(loadWatches(storage)[0].locked, true);
+    old_text = JSON.stringify([{ id: 1, running: false, started_at: 0, accumulated_ms: 700 }]);
+    assert.equal(parseWatches(old_text)[0].locked, false);
+    assert.equal(parseWatches(old_text)[0].accumulated_ms, 700);
 });

@@ -48,12 +48,15 @@ export function parseWatches(text)
             continue;
         if (item.running && item.started_at === 0)
             continue;
+        if (item.locked !== undefined && typeof item.locked !== 'boolean')
+            continue;
         seen_ids.add(item.id);
         watches.push({
             id: item.id,
             running: item.running,
             started_at: item.started_at,
-            accumulated_ms: item.accumulated_ms
+            accumulated_ms: item.accumulated_ms,
+            locked: item.locked === true
         });
     }
     return (watches);

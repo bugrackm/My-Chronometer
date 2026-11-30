@@ -1,4 +1,4 @@
-import { addWatch, anyRunning, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch } from './stopwatch.js';
+import { addWatch, anyRunning, elapsedMs, findWatch, formatElapsed, pauseWatch, removeWatch, resetWatch, startWatch, toggleLock } from './stopwatch.js';
 import { browserStorage, loadWatches, saveWatches } from './storage.js';
 import { createScreenLock } from './wakeLock.js';
 
@@ -14,6 +14,33 @@ const storage = browserStorage(window);
 function iconHtml(name)
 {
     return ('<svg class="icon"><use href="#i-' + name + '"/></svg>');
+}
+
+function disabledAttr(watch)
+{
+    if (watch.locked)
+        return (' disabled');
+    return ('');
+}
+
+function topHtml(watch, number)
+{
+    let html;
+
+    html = '<div class="watchTop">';
+    html += '<span class="watchNumber">#' + number;
+    if (watch.locked)
+        html += ' · KİLİTLİ';
+    html += '</span>';
+    html += '<div class="watchTools">';
+    if (watch.locked)
+        html += '<button class="iconButton isLocked" type="button" data-action="lock" aria-pressed="true" aria-label="Kronometre ' + number + ' kilidini aç">' + iconHtml('lock') + '</button>';
+    else
+        html += '<button class="iconButton" type="button" data-action="lock" aria-pressed="false" aria-label="Kronometre ' + number + ' kilitle">' + iconHtml('unlock') + '</button>';
+    html += '<button class="iconButton deleteButton" type="button" data-action="ask-delete" aria-label="Kronometre ' + number + ' sil"' + disabledAttr(watch) + '>' + iconHtml('trash') + '</button>';
+    html += '</div>';
+    html += '</div>';
+    return (html);
 }
 
 function buttonsHtml(watch, number)
@@ -36,7 +63,7 @@ function buttonsHtml(watch, number)
         html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Devam</button>';
     else
         html += '<button class="goButton" type="button" data-action="toggle">' + iconHtml('play') + 'Başlat</button>';
-    html += '<button class="secondaryButton" type="button" data-action="reset" aria-label="Kronometre ' + number + ' sıfırla">' + iconHtml('restart') + '</button>';
+    html += '<button class="secondaryButton" type="button" data-action="reset" aria-label="Kronometre ' + number + ' sıfırla"' + disabledAttr(watch) + '>' + iconHtml('restart') + '</button>';
     html += '</div>';
     return (html);
 }
@@ -50,6 +77,8 @@ function cardClass(watch)
         name += ' isRunning';
     if (watch.accumulated_ms > 0)
         name += ' hasTime';
+    if (watch.locked)
+        name += ' isLocked';
     return (name);
 }
 
@@ -66,10 +95,7 @@ function renderList()
     {
         watch = watches[i];
         html += '<article class="' + cardClass(watch) + '" data-id="' + watch.id + '">';
-        html += '<div class="watchTop">';
-        html += '<span class="watchNumber">#' + (i + 1) + '</span>';
-        html += '<button class="iconButton" type="button" data-action="ask-delete" aria-label="Kronometre ' + (i + 1) + ' sil">' + iconHtml('trash') + '</button>';
-        html += '</div>';
+        html += topHtml(watch, i + 1);
         html += '<div class="watchTime">' + formatElapsed(elapsedMs(watch, now)) + '</div>';
         html += buttonsHtml(watch, i + 1);
         html += '</article>';
@@ -158,7 +184,13 @@ function handleAction(action, watch)
     }
     else if (action === 'reset')
         resetWatch(watch);
-    else if (action === 'ask-delete')
+    else if (action === 'lock')
+    {
+        toggleLock(watch);
+        if (confirm_id === watch.id)
+            confirm_id = null;
+    }
+    else if (action === 'ask-delete' && !watch.locked)
         confirm_id = watch.id;
     else if (action === 'cancel')
         confirm_id = null;

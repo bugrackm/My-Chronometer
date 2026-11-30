@@ -10,7 +10,8 @@ export function createWatch(id)
         id: id,
         running: false,
         started_at: 0,
-        accumulated_ms: 0
+        accumulated_ms: 0,
+        locked: false
     };
     return (watch);
 }
@@ -44,8 +45,16 @@ export function pauseWatch(watch, now)
     watch.started_at = 0;
 }
 
+// A locked watch keeps its time: reset and remove do nothing until it is unlocked.
+export function toggleLock(watch)
+{
+    watch.locked = !watch.locked;
+}
+
 export function resetWatch(watch)
 {
+    if (watch.locked)
+        return;
     watch.running = false;
     watch.started_at = 0;
     watch.accumulated_ms = 0;
@@ -117,6 +126,8 @@ export function removeWatch(watches, id)
     {
         if (watches[i].id === id)
         {
+            if (watches[i].locked)
+                return (false);
             watches.splice(i, 1);
             return (true);
         }
