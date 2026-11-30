@@ -49,3 +49,7 @@ node --test "tests/*.test.mjs"
 
 After changing any app file, run `node tools/stamp-cache.mjs` to refresh the
 service worker's cache version. The offline tests fail if the version is stale.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Line icons are adapted from Feather (MIT).
